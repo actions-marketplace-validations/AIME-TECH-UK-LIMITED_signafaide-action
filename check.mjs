@@ -29,7 +29,7 @@ const python = (env.SFA_PYTHON || "auto").trim().toLowerCase();
 const cwd = path.resolve(env.GITHUB_WORKSPACE || process.cwd(), dir);
 
 if (!version && !(env.SIGNAFAIDE_CI_JS_CLI && env.SIGNAFAIDE_CI_PY_CLI)) {
-  console.error("signafaide action: the version input is empty; set it to a released version, e.g. version: 0.5.9");
+  console.error("signafaide action: the version input is empty; set it to a released version, e.g. version: 0.7.0");
   process.exit(2);
 }
 if (!["auto", "true", "false"].includes(python)) {
@@ -114,7 +114,8 @@ if (python === "true" || (python === "auto" && pyFiles > 0)) {
 const repoPath = (f) => (dir === "." ? f : path.posix.join(dir.split(path.sep).join("/"), f));
 const esc = (s) => String(s).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 const escProp = (s) => esc(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
-const cell = (s) => String(s).replace(/\|/g, "\\|").replace(/\n/g, " ");
+// A Markdown table cell: backslashes first, so a "\" in the text cannot undo the "\|" escape.
+const cell = (s) => String(s).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 
 const unprotected = results.flatMap((r) => r.unprotected);
 const allowed = results.flatMap((r) => r.allowed);
